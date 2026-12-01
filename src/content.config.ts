@@ -70,7 +70,15 @@ const team = defineCollection({
   }),
 });
 
-export const shotProjects = ['site', 'wtheic', 'agents', 'sunlight', 'chopchop', 'play'] as const;
+export const shotProjects = [
+  'site',
+  'wtheic',
+  'agents',
+  'sunlight',
+  'chopchop',
+  'play',
+  'inspector',
+] as const;
 
 const shots = defineCollection({
   loader: orderedYaml('src/content/shots.yml'),

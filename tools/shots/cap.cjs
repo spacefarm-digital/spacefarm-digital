@@ -94,6 +94,33 @@ async function serveDir(ctx, origin, dir) {
   });
 }
 
+// Serve a built Next.js app (`next build`) straight from its checkout: its prerendered pages from
+// .next/server/app, its scripts from .next/static, the rest from public. The image optimizer gets
+// the original file. Pages that render on the server and API routes are not there.
+async function serveNext(ctx, origin, dir) {
+  const send = (route, f) =>
+    route.fulfill({
+      status: 200,
+      contentType: MIME[path.extname(f).slice(1).toLowerCase()] || 'application/octet-stream',
+      body: fs.readFileSync(f),
+    });
+  const file = (f) => fs.existsSync(f) && fs.statSync(f).isFile();
+  await ctx.route(origin + '/**', async (route) => {
+    const url = new URL(route.request().url());
+    let p = decodeURIComponent(url.pathname);
+    if (p === '/_next/image') p = url.searchParams.get('url') || p;
+    if (p.includes('..')) return route.fulfill({ status: 403, body: '' });
+    if (p.startsWith('/_next/static/')) {
+      const f = path.join(dir, '.next', 'static', p.slice('/_next/static/'.length));
+      return file(f) ? send(route, f) : route.fulfill({ status: 404, body: 'not found' });
+    }
+    const page = path.join(dir, '.next', 'server', 'app', p === '/' ? 'index' : p) + '.html';
+    if (!path.extname(p) && file(page)) return send(route, page);
+    const pub = path.join(dir, 'public', p);
+    return file(pub) ? send(route, pub) : route.fulfill({ status: 404, body: 'not found' });
+  });
+}
+
 async function record(browser, shot, outDir) {
   const fps = shot.fps || 30;
   const dsf = shot.dsf || 2;
@@ -103,7 +130,7 @@ async function record(browser, shot, outDir) {
     colorScheme: shot.scheme || 'light',
     hasTouch: false,
   });
-  if (shot.root) await serveDir(ctx, new URL(shot.url).origin, shot.root);
+  if (shot.root) await (shot.next ? serveNext : serveDir)(ctx, new URL(shot.url).origin, shot.root);
   const page = await ctx.newPage();
   await page.clock.install();
   await page.goto(shot.url, { waitUntil: 'networkidle' });
@@ -214,5 +241,26 @@ const boxAround =
   };
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const lerp = (a, b, t) => a + (b - a) * t;
+// A script for the pointer: steps of [until (s), fn(k)] play one after another, k easing 0 → 1
+// over the step; a step marked `true` fires once when its time comes (a press, a release).
+const timeline = (steps) => {
+  const fired = new Set();
+  return async (t) => {
+    let from = 0;
+    for (let i = 0; i < steps.length; i++) {
+      const [until, fn, once] = steps[i];
+      if (once) {
+        if (!fired.has(i)) {
+          fired.add(i);
+          await fn(1);
+        }
+      } else if (t < until) {
+        return fn(ease(Math.max(0, Math.min(1, (t - from) / (until - from)))));
+      }
+      if (t < until) return;
+      from = until;
+    }
+  };
+};
 
-module.exports = { serveDir, record, boxAround, ease, lerp, chromium };
+module.exports = { serveDir, serveNext, record, boxAround, ease, lerp, timeline, chromium };

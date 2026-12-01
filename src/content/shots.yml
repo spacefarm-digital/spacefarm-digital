@@ -1,6 +1,11 @@
 # The archive's shots, newest first: one small detail each, as a short looping clip.
 # `id` names the files in src/assets/shots (<id>.mp4 and its poster <id>.jpg, recorded by tools/shots);
 # `project` picks the icon and the filter chip (see the list in src/pages/archive.astro).
+- id: chopchop-menu
+  project: chopchop
+  title: Cascading plus menu
+  date: 2026-11-18
+  text: One plus button holds the quick ingredients and every recipe option. Each choice lands in the prompt as a chip.
 - id: site-moon
   project: site
   title: A moon for the b
@@ -41,3 +46,33 @@
   title: Glass window
   date: 2026-10-12
   text: The homepage is a Mac desktop. Its Liquid Glass window refracts the wallpaper and drags like a real one.
+- id: inspector-slider
+  project: inspector
+  title: Slider on a spring
+  date: 2026-03-12
+  text: Press the size slider and a handle and the type scale's ticks appear. It snaps from one step to the next.
+- id: inspector-theatre
+  project: inspector
+  title: Theatre
+  date: 2026-03-09
+  text: Every component as a card on one endless table. Pick one up and put it somewhere else.
+- id: inspector-xray
+  project: inspector
+  title: X-ray
+  date: 2026-02-28
+  text: Any component pulled apart into its layers of markup, from flat to exploded.
+- id: inspector-padding
+  project: inspector
+  title: Grab the padding
+  date: 2026-02-22
+  text: Drag an edge of the box and the selected button grows with it. No numbers to type.
+- id: chopchop-timer
+  project: chopchop
+  title: Kitchen timer
+  date: 2026-02-15
+  text: A timer built like a piece of hardware. One press on a dial and the red digits start counting.
+- id: chopchop-dough
+  project: chopchop
+  title: Hydration drop
+  date: 2026-02-15
+  text: The pizza dough calculator. Slide the hydration from stiff to ciabatta and the drop fills while the recipe recounts.

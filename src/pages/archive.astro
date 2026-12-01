@@ -21,9 +21,11 @@ const names: Record<Project, string> = {
   sunlight: 'Sunlight',
   chopchop: 'Chop-Chop',
   play: 'Play',
+  inspector: 'Ploy Inspector',
 };
 
-// App icons by project (src/assets/apps/<project>-icon.png); the site itself wears the logo
+// App icons by project (src/assets/apps/<project>-icon.png); the site itself wears the logo, and a
+// project with no icon yet its initial
 const icons = Object.fromEntries(
   Object.entries(
     import.meta.glob<{ default: ImageMetadata }>('../assets/apps/*-icon.png', { eager: true }),
@@ -136,9 +138,13 @@ const count = (project: Project) => shots.filter((s) => s.project === project).l
               <span class="caption">
                 {icons[shot.project] ? (
                   <Image src={icons[shot.project]} alt="" width={22} densities={[1, 2, 3]} />
-                ) : (
+                ) : shot.project === 'site' ? (
                   <span class="mark">
                     <Logo />
+                  </span>
+                ) : (
+                  <span class="mark initial" aria-hidden="true">
+                    {shot.name[0]}
                   </span>
                 )}
                 <b>{shot.title}</b>
@@ -325,6 +331,14 @@ const count = (project: Project) => shots.filter((s) => s.project === project).l
   .caption .mark :global(svg) {
     width: 11px;
     height: 12px;
+  }
+  .caption .mark.initial {
+    border-radius: 22.5%;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-card);
+    background: var(--color-heading);
   }
   .caption b {
     overflow: hidden;
