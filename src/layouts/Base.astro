@@ -7,9 +7,11 @@ import realHeadMedium from '../assets/fonts/RealHeadOffc-Medium.woff2';
 
 interface Props {
   title?: string;
+  /** Keeps a page out of search engines: for pages nothing links to */
+  noindex?: boolean;
 }
 
-const { title = 'We are Spacefarm' } = Astro.props;
+const { title = 'We are Spacefarm', noindex = false } = Astro.props;
 const description = 'We help awesome companies build great products, design systems and brands.';
 
 // Public files need the base path while the site is previewed under /spacefarm-digital.
@@ -23,7 +25,7 @@ const gaId = import.meta.env.PUBLIC_GA_ID as string | undefined;
     <meta charset="utf-8" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
     <meta name="author" content="Spacefarm" />
     <meta property="og:type" content="business.business" />
     <meta property="og:title" content="Spacefarm" />

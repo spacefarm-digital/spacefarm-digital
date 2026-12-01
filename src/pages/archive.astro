@@ -1,0 +1,402 @@
+---
+// The archive: small details from everything we make, each as a short looping close-up, newest
+// first. Nothing on the site links here and the page asks search engines to stay away; it is a
+// page to hand someone a link to. The shots live in src/content/shots.yml, their clips in
+// src/assets/shots (recorded by tools/shots).
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Logo from '../assets/logo.svg';
+import PaperShader from '../components/PaperShader.astro';
+import type { shotProjects } from '../content.config';
+
+type Project = (typeof shotProjects)[number];
+
+const home = import.meta.env.BASE_URL;
+
+const names: Record<Project, string> = {
+  site: 'spacefarm.digital',
+  wtheic: 'wtHEIC',
+  agents: 'Agents',
+  sunlight: 'Sunlight',
+  chopchop: 'Chop-Chop',
+  play: 'Play',
+};
+
+// App icons by project (src/assets/apps/<project>-icon.png); the site itself wears the logo
+const icons = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<{ default: ImageMetadata }>('../assets/apps/*-icon.png', { eager: true }),
+  ).map(([path, mod]) => [path.split('/').pop()!.replace('-icon.png', ''), mod.default]),
+);
+const byId = <T,>(files: Record<string, T>) =>
+  Object.fromEntries(
+    Object.entries(files).map(([path, file]) => [
+      path
+        .split('/')
+        .pop()!
+        .replace(/\.\w+$/, ''),
+      file,
+    ]),
+  );
+const clips = byId(
+  import.meta.glob<string>('../assets/shots/*.mp4', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  }),
+);
+const posters = byId(
+  import.meta.glob<ImageMetadata>('../assets/shots/*.jpg', { eager: true, import: 'default' }),
+);
+
+const day = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const shots = (await getCollection('shots'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.data.order - b.data.order)
+  .map(({ id, data }) => ({
+    id,
+    ...data,
+    name: names[data.project],
+    when: day.format(data.date),
+    clip: clips[id],
+    poster: posters[id],
+  }));
+
+// The filter chips: only the projects that have a shot, in order of first appearance
+const present = [...new Set(shots.map((s) => s.project))];
+const count = (project: Project) => shots.filter((s) => s.project === project).length;
+---
+
+<Base title="Archive · Spacefarm" noindex>
+  <PaperShader preset="paper" class="paper" />
+  <main class="relative z-2">
+    <div class="mx-auto max-w-3xl px-4 lg:max-w-5xl">
+      <section class="relative pt-16 pb-8">
+        <a
+          class="text-f4 font-head mb-4 inline-flex items-center leading-none font-medium text-spacefarm sm:mb-8"
+          href={home}
+        >
+          <span class="mr-[.25em] inline-block h-[.65em] w-[.65em]">
+            <Logo />
+          </span>
+          spacefarm
+        </a>
+        <h1 class="text-f2 sm:text-f1 font-head mb-4 leading-none font-medium text-heading">
+          Archive
+        </h1>
+        <p class="mb-6 max-w-lg">Small things, up close. Newest first.</p>
+        <ul class="chips" data-chips>
+          <li>
+            <button type="button" aria-pressed="true" data-project="all">
+              Everything <span class="n">{shots.length}</span>
+            </button>
+          </li>
+          {present.map((project) => (
+            <li>
+              <button type="button" aria-pressed="false" data-project={project}>
+                {icons[project] && (
+                  <Image src={icons[project]} alt="" width={20} densities={[1, 2, 3]} />
+                )}
+                {names[project]} <span class="n">{count(project)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <ul class="shots" data-shots>
+        {shots.map((shot) => (
+          <li data-project={shot.project}>
+            <button
+              type="button"
+              class="shot"
+              aria-label={`${shot.title}, ${shot.name}`}
+              data-title={shot.title}
+              data-text={shot.text}
+              data-meta={`${shot.name} · ${shot.when}`}
+            >
+              <span class="frame">
+                <video
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  poster={shot.poster?.src}
+                  data-src={shot.clip}
+                  width="800"
+                  height="600"
+                />
+              </span>
+              <span class="caption">
+                {icons[shot.project] ? (
+                  <Image src={icons[shot.project]} alt="" width={22} densities={[1, 2, 3]} />
+                ) : (
+                  <span class="mark">
+                    <Logo />
+                  </span>
+                )}
+                <b>{shot.title}</b>
+                <time datetime={shot.date.toISOString().slice(0, 10)}>{shot.when}</time>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </main>
+
+  <dialog class="viewer" data-viewer aria-labelledby="viewer-title">
+    <button type="button" class="close" aria-label="Close" data-close>
+      ×
+    </button>
+    <video muted loop playsinline controls width="800" height="600"></video>
+    <div class="info">
+      <h2 id="viewer-title" class="font-head"></h2>
+      <p class="text"></p>
+      <p class="meta"></p>
+    </div>
+  </dialog>
+</Base>
+
+<script>
+  // Clips load and play only while on screen, and stay on their poster under reduced motion
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const watcher = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const video = entry.target as HTMLVideoElement;
+        if (entry.isIntersecting) {
+          if (!video.src && video.dataset.src) video.src = video.dataset.src;
+          if (!still) video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      }
+    },
+    { rootMargin: '120px' },
+  );
+  const list = document.querySelector<HTMLElement>('[data-shots]')!;
+  list.querySelectorAll('video').forEach((video) => watcher.observe(video));
+
+  // The chips narrow the grid to one project
+  const chips = document.querySelector<HTMLElement>('[data-chips]')!;
+  chips.addEventListener('click', (event) => {
+    const chip = (event.target as HTMLElement).closest('button');
+    if (!chip) return;
+    for (const other of chips.querySelectorAll('button'))
+      other.setAttribute('aria-pressed', String(other === chip));
+    const project = chip.dataset.project;
+    for (const item of list.querySelectorAll<HTMLElement>('li'))
+      item.hidden = project !== 'all' && item.dataset.project !== project;
+  });
+
+  // A shot opens larger, with its line of text
+  const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]')!;
+  const big = viewer.querySelector('video')!;
+  list.addEventListener('click', (event) => {
+    const shot = (event.target as HTMLElement).closest<HTMLElement>('.shot');
+    if (!shot) return;
+    const small = shot.querySelector('video')!;
+    big.src = small.dataset.src!;
+    big.poster = small.poster;
+    viewer.querySelector('h2')!.textContent = shot.dataset.title!;
+    viewer.querySelector('.text')!.textContent = shot.dataset.text!;
+    viewer.querySelector('.meta')!.textContent = shot.dataset.meta!;
+    viewer.showModal();
+    big.play().catch(() => {});
+  });
+  viewer.querySelector('[data-close]')!.addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', (event) => {
+    if (event.target === viewer) viewer.close();
+  });
+  viewer.addEventListener('close', () => big.pause());
+</script>
+
+<style>
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .chips button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.5rem 0.8rem;
+    border: 0;
+    border-radius: 999px;
+    font-family: var(--font-text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-ink);
+    background: var(--color-card);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 12%, transparent);
+    cursor: pointer;
+  }
+  .chips button[aria-pressed='true'] {
+    color: var(--color-on-brand);
+    background: var(--color-brand);
+    box-shadow: var(--shadow-btn);
+  }
+  .chips img {
+    width: 1.1em;
+    height: 1.1em;
+    border-radius: 22.5%;
+  }
+  .chips .n {
+    font-weight: 400;
+    opacity: 0.6;
+  }
+  .chips button:focus-visible,
+  .shot:focus-visible {
+    outline: 3px solid var(--color-spacefarm);
+    outline-offset: 3px;
+  }
+
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 2rem 1.5rem;
+    padding: 0.75rem 0 6rem;
+  }
+  .shots li[hidden] {
+    display: none;
+  }
+  .shot {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+  }
+  .frame {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+    background: var(--color-card);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+    transition:
+      transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .shot:hover .frame {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+  }
+  .frame video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .caption {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.15rem 0;
+    font-size: 0.8rem;
+  }
+  .caption img,
+  .caption .mark {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 22.5%;
+  }
+  .caption .mark {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--color-on-brand);
+    background: var(--color-brand);
+  }
+  .caption .mark :global(svg) {
+    width: 11px;
+    height: 12px;
+  }
+  .caption b {
+    overflow: hidden;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--color-heading);
+  }
+  .caption time {
+    margin-left: auto;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.6;
+  }
+
+  .viewer {
+    width: min(52rem, calc(100vw - 1.5rem));
+    max-height: calc(100vh - 1.5rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-card);
+    color: var(--color-ink);
+    background: var(--color-card);
+    box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.5);
+  }
+  .viewer::backdrop {
+    background: rgb(10 10 16 / 0.6);
+    backdrop-filter: blur(6px);
+  }
+  .viewer video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    background: #000;
+  }
+  .viewer .info {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+  .viewer h2 {
+    margin: 0 0 0.3rem;
+    font-size: var(--text-f4);
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--color-heading);
+  }
+  .viewer p {
+    margin: 0;
+  }
+  .viewer .meta {
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    opacity: 0.6;
+  }
+  .viewer .close {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    z-index: 1;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: #fff;
+    background: rgb(0 0 0 / 0.55);
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .frame {
+      transition: none;
+    }
+  }
+</style>

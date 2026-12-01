@@ -70,4 +70,17 @@ const team = defineCollection({
   }),
 });
 
-export const collections = { projects, timeline, services, team };
+export const shotProjects = ['site', 'wtheic', 'agents', 'sunlight', 'chopchop', 'play'] as const;
+
+const shots = defineCollection({
+  loader: orderedYaml('src/content/shots.yml'),
+  schema: z.object({
+    ...ordered,
+    project: z.enum(shotProjects),
+    title: z.string(),
+    date: z.coerce.date(),
+    text: z.string(),
+  }),
+});
+
+export const collections = { projects, timeline, services, team, shots };

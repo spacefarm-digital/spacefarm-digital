@@ -1,0 +1,43 @@
+# The archive's shots, newest first: one small detail each, as a short looping clip.
+# `id` names the files in src/assets/shots (<id>.mp4 and its poster <id>.jpg, recorded by tools/shots);
+# `project` picks the icon and the filter chip (see the list in src/pages/archive.astro).
+- id: site-moon
+  project: site
+  title: A moon for the b
+  date: 2026-11-17
+  text: A moon orbits one letter of the Labs title. It passes behind the b, then in front of it.
+- id: site-warp
+  project: site
+  title: Warp
+  date: 2026-11-07
+  text: The Contact button jumps to warp on hover. Forty stars, CSS only, and they freeze where they are when you leave.
+- id: sunlight-canvas
+  project: sunlight
+  title: See everything
+  date: 2026-10-29
+  text: The site is a working miniature of the app. Esc flies the camera out to every window, a click flies back in.
+- id: site-zerog
+  project: site
+  title: Zero-g icons
+  date: 2026-10-21
+  text: App icons on springs. Fling one and it tumbles, bumps the others and drifts home.
+- id: wtheic-demo
+  project: wtheic
+  title: Without, then with
+  date: 2026-10-20
+  text: The homepage demo. A site refuses a HEIC, the menu bar switch flips, and the same drop lands as a JPG.
+- id: site-halftone
+  project: site
+  title: Halftone portrait
+  date: 2026-10-20
+  text: The team photo is printed in brand-purple halftone by a shader. Hover develops the real photo.
+- id: site-farm
+  project: site
+  title: Footer farm
+  date: 2026-10-20
+  text: A hydroponic farm drawn at build time to span any screen. The vents spin and the red lights blink.
+- id: wtheic-window
+  project: wtheic
+  title: Glass window
+  date: 2026-10-12
+  text: The homepage is a Mac desktop. Its Liquid Glass window refracts the wallpaper and drags like a real one.
