@@ -1,0 +1,78 @@
+# The archive's shots, newest first: one small detail each, as a short looping clip.
+# `id` names the files in src/assets/shots (<id>.mp4 and its poster <id>.jpg, recorded by tools/shots);
+# `project` picks the icon and the filter chip (see the list in src/pages/archive.astro).
+- id: chopchop-menu
+  project: chopchop
+  title: Cascading plus menu
+  date: 2026-11-18
+  text: One plus button holds the quick ingredients and every recipe option. Each choice lands in the prompt as a chip.
+- id: site-moon
+  project: site
+  title: A moon for the b
+  date: 2026-11-17
+  text: A moon orbits one letter of the Labs title. It passes behind the b, then in front of it.
+- id: site-warp
+  project: site
+  title: Warp
+  date: 2026-11-07
+  text: The Contact button jumps to warp on hover. Forty stars, CSS only, and they freeze where they are when you leave.
+- id: sunlight-canvas
+  project: sunlight
+  title: See everything
+  date: 2026-10-29
+  text: The site is a working miniature of the app. Esc flies the camera out to every window, a click flies back in.
+- id: site-zerog
+  project: site
+  title: Zero-g icons
+  date: 2026-10-21
+  text: App icons on springs. Fling one and it tumbles, bumps the others and drifts home.
+- id: wtheic-demo
+  project: wtheic
+  title: Without, then with
+  date: 2026-10-20
+  text: The homepage demo. A site refuses a HEIC, the menu bar switch flips, and the same drop lands as a JPG.
+- id: site-halftone
+  project: site
+  title: Halftone portrait
+  date: 2026-10-20
+  text: The team photo is printed in brand-purple halftone by a shader. Hover develops the real photo.
+- id: site-farm
+  project: site
+  title: Footer farm
+  date: 2026-10-20
+  text: A hydroponic farm drawn at build time to span any screen. The vents spin and the red lights blink.
+- id: wtheic-window
+  project: wtheic
+  title: Glass window
+  date: 2026-10-12
+  text: The homepage is a Mac desktop. Its Liquid Glass window refracts the wallpaper and drags like a real one.
+- id: inspector-slider
+  project: inspector
+  title: Slider on a spring
+  date: 2026-03-12
+  text: Press the size slider and a handle and the type scale's ticks appear. It snaps from one step to the next.
+- id: inspector-theatre
+  project: inspector
+  title: Theatre
+  date: 2026-03-09
+  text: Every component as a card on one endless table. Pick one up and put it somewhere else.
+- id: inspector-xray
+  project: inspector
+  title: X-ray
+  date: 2026-02-28
+  text: Any component pulled apart into its layers of markup, from flat to exploded.
+- id: inspector-padding
+  project: inspector
+  title: Grab the padding
+  date: 2026-02-22
+  text: Drag an edge of the box and the selected button grows with it. No numbers to type.
+- id: chopchop-timer
+  project: chopchop
+  title: Kitchen timer
+  date: 2026-02-15
+  text: A timer built like a piece of hardware. One press on a dial and the red digits start counting.
+- id: chopchop-dough
+  project: chopchop
+  title: Hydration drop
+  date: 2026-02-15
+  text: The pizza dough calculator. Slide the hydration from stiff to ciabatta and the drop fills while the recipe recounts.
